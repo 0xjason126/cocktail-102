@@ -13,7 +13,28 @@ const ALL = () => [...DRINKS, ...mine];
 const slug = n => n.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const ibaUrl = d => "https://iba-world.com/iba-cocktail/" + slug(d.n) + "/";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const artBg = col => `background:linear-gradient(150deg, ${col}, ${col}cc 55%, #5d4630)`;
+const artBg = col => `background:radial-gradient(circle at 82% 30%, ${col}66, transparent 55%),linear-gradient(150deg,#fff8ec,${col}40 70%,${col}59)`;
+// 原创 SVG 酒杯插画：杯型按手法，酒液色按每款主色，装饰按风味——不用未授权的酒卡照片。
+function glassArt(d) {
+  const c = d.col, f = d.f.join(" ");
+  const foam = /奶香|绵密/.test(f) ? `<ellipse cx="60" cy="38" rx="34" ry="7" fill="#fffaf0" opacity=".95"/>` : "";
+  const bubbles = f.includes("气泡") ? [46, 60, 74].map((x, i) =>
+    `<circle cx="${x}" cy="${88 - i * 16}" r="3" fill="#ffffff" opacity=".65"/>`).join("") : "";
+  const garnish = f.includes("薄荷")
+    ? `<ellipse cx="88" cy="26" rx="10" ry="5" fill="#5a8a4a" transform="rotate(-30 88 26)"/><ellipse cx="96" cy="34" rx="9" ry="4.5" fill="#6fa05a" transform="rotate(20 96 34)"/>`
+    : f.includes("莓果") ? `<circle cx="92" cy="30" r="8" fill="#a52a3a"/><path d="M92 22 Q98 12 106 12" stroke="#5a7a3a" fill="none" stroke-width="2.5"/>`
+    : /柑橘|偏酸/.test(f) ? `<circle cx="94" cy="32" r="11" fill="#f2a541" stroke="#fff3d6" stroke-width="3"/><path d="M94 21v22M83 32h22" stroke="#fff3d6" stroke-width="2"/>`
+    : f.includes("咖啡") ? `<ellipse cx="90" cy="30" rx="7" ry="5" fill="#4a2e1e" transform="rotate(-25 90 30)"/>` : "";
+  const straw = /热带|薄荷|气泡/.test(f) && d.m !== "搅拌"
+    ? `<path d="M78 8 L66 52" stroke="#b3402e" stroke-width="5" stroke-linecap="round"/>` : "";
+  const glass = {
+    "摇和": `<path d="M22 34 Q60 86 98 34 Z" fill="${c}"/><path d="M18 30 Q60 92 102 30" fill="none" stroke="#8a7a66" stroke-width="3"/><path d="M60 78v34M40 118h40" stroke="#8a7a66" stroke-width="3.5" stroke-linecap="round"/>`,
+    "搅拌": `<path d="M30 42h60l-6 72H36Z" fill="${c}"/><path d="M26 36h68l-7 84H33Z" fill="none" stroke="#8a7a66" stroke-width="3"/><rect x="42" y="56" width="20" height="20" rx="4" fill="#ffffff" opacity=".55" transform="rotate(14 52 66)"/><rect x="62" y="78" width="18" height="18" rx="4" fill="#ffffff" opacity=".45" transform="rotate(-10 71 87)"/>`,
+    "直调": `<path d="M38 30h44l-4 88H42Z" fill="${c}"/><path d="M34 24h52l-5 100H39Z" fill="none" stroke="#8a7a66" stroke-width="3"/>`,
+    "搅打": `<path d="M34 26q26 14 52 0l-6 34q14 22 2 58H38q-12-36 2-58Z" fill="${c}"/><path d="M30 20q30 16 60 0l-7 40q16 24 3 64H34q-13-40 3-64Z" fill="none" stroke="#8a7a66" stroke-width="3"/>`,
+  }[d.m] || "";
+  return `<svg class="glass" viewBox="0 0 120 132" aria-hidden="true">${straw}${glass}${bubbles}${foam}${garnish}</svg>`;
+}
 
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
@@ -82,7 +103,7 @@ function card(d, idx) {
     <div class="art" style="${artBg(d.col)}">
       <span class="no">${d.c === 3 ? "MINE" : "No." + String(idx + 1).padStart(3, "0")}</span>
       <span class="marks">${marks}</span>
-      <span class="big serif">${esc(d.z.slice(0, 2))}</span>
+      ${glassArt(d)}<span class="big serif">${esc(d.z.slice(0, 2))}</span>
     </div>
     <div class="body">
       <h3 class="serif">${esc(d.z)}</h3>
@@ -132,7 +153,7 @@ function openDetail(d) {
   $("#sheet").innerHTML = `
     <div class="art" style="${artBg(d.col)}">
       <button class="close" onclick="closeSheet()">✕</button>
-      <span class="big serif">${esc(d.z)}</span>
+      ${glassArt(d)}<span class="big serif">${esc(d.z)}</span>
     </div>
     <div class="inner">
       <h2 class="serif">${esc(d.z)}</h2>

@@ -59,10 +59,11 @@ section{margin-top:44px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
   cursor:pointer;transition:transform .18s,box-shadow .18s;text-align:left;padding:0;width:100%}
 .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.card .art{height:132px;position:relative;display:flex;align-items:flex-end;padding:14px}
-.card .art .big{font-size:52px;line-height:1;color:rgba(255,252,244,.92);font-weight:600;
-  text-shadow:0 2px 14px rgba(60,35,10,.35)}
-.card .art .no{position:absolute;top:12px;left:14px;color:rgba(255,252,244,.9);font-size:12px;letter-spacing:.2em}
+.card .art{height:150px;position:relative;display:flex;align-items:flex-end;padding:14px;overflow:hidden}
+.card .art .big{font-size:44px;line-height:1;color:rgba(43,33,24,.78);font-weight:600;position:relative;z-index:2}
+.card .art .no{position:absolute;top:12px;left:14px;color:rgba(43,33,24,.55);font-size:12px;letter-spacing:.2em;z-index:2}
+.art .glass{position:absolute;right:16px;bottom:6px;height:128px;filter:drop-shadow(0 8px 10px rgba(80,50,20,.25))}
+.sheet .art .glass{height:168px;right:28px;bottom:8px}
 .card .art .marks{position:absolute;top:10px;right:12px;display:flex;gap:6px}
 .mark{background:rgba(255,253,247,.92);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--ink)}
 .card .body{padding:14px 16px 16px}
@@ -81,9 +82,8 @@ section{margin-top:44px}
   border-radius:24px 24px 0 0;animation:up .25s ease}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
 @media(min-width:720px){.overlay{align-items:center}.sheet{border-radius:24px}}
-.sheet .art{height:190px;position:relative;display:flex;align-items:flex-end;padding:22px}
-.sheet .art .big{font-size:76px;color:rgba(255,252,244,.95);line-height:1;font-weight:600;
-  text-shadow:0 2px 18px rgba(60,35,10,.4)}
+.sheet .art{height:200px;position:relative;display:flex;align-items:flex-end;padding:22px;overflow:hidden}
+.sheet .art .big{font-size:64px;color:rgba(43,33,24,.8);line-height:1;font-weight:600;position:relative;z-index:2}
 .close{position:absolute;top:14px;right:14px;border:none;background:rgba(255,253,247,.92);
   width:36px;height:36px;border-radius:50%;font-size:18px;line-height:1}
 .sheet .inner{padding:22px 26px 34px}
