@@ -36,6 +36,14 @@ function glassArt(d) {
   return `<svg class="glass" viewBox="0 0 120 132" aria-hidden="true">${straw}${glass}${bubbles}${foam}${garnish}</svg>`;
 }
 
+const photoOf = d => (typeof PHOTOS !== "undefined" && PHOTOS[d.n]) || null;
+function artInner(d, bigText) {
+  const p = photoOf(d);
+  const visual = p
+    ? `<img class="photo" src="${p.url}" alt="${esc(d.z)}" loading="lazy" onerror="this.remove()">`
+    : glassArt(d);
+  return `${visual}<span class="big serif">${esc(bigText)}</span>`;
+}
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
@@ -99,11 +107,11 @@ function matches(d) {
 function card(d, idx) {
   const marks = [favs.has(d.n) ? "★ 收藏" : "", tried.has(d.n) ? "✓ 喝过" : ""]
     .filter(Boolean).map(m => `<span class="mark">${m}</span>`).join("");
-  return `<button class="card" data-name="${esc(d.n)}">
+  return `<button class="card reveal" data-name="${esc(d.n)}">
     <div class="art" style="${artBg(d.col)}">
       <span class="no">${d.c === 3 ? "MINE" : "No." + String(idx + 1).padStart(3, "0")}</span>
       <span class="marks">${marks}</span>
-      ${glassArt(d)}<span class="big serif">${esc(d.z.slice(0, 2))}</span>
+      ${artInner(d, d.z)}
     </div>
     <div class="body">
       <h3 class="serif">${esc(d.z)}</h3>
@@ -126,6 +134,7 @@ function render() {
   $("#empty").hidden = list.length > 0;
   document.querySelectorAll(".card").forEach(el =>
     el.onclick = () => openDetail(ALL().find(d => d.n === el.dataset.name)));
+  observeReveals();
   // stats
   $("#stTotal").textContent = DRINKS.length;
   $("#stFav").textContent = favs.size;
@@ -152,8 +161,9 @@ function openDetail(d) {
   const isMine = d.c === 3;
   $("#sheet").innerHTML = `
     <div class="art" style="${artBg(d.col)}">
+      <span class="grab"></span>
       <button class="close" onclick="closeSheet()">✕</button>
-      ${glassArt(d)}<span class="big serif">${esc(d.z)}</span>
+      ${artInner(d, d.z)}
     </div>
     <div class="inner">
       <h2 class="serif">${esc(d.z)}</h2>
@@ -176,7 +186,8 @@ function openDetail(d) {
         ? `<div class="src">这是你收录的自创酒谱，保存在本机浏览器。</div>`
         : `<div class="src">✓ <b>已核对</b>：用量与 IBA 官网酒卡一致（2026-12-22 核对）。<br>
            出处：IBA 官方名单 · ${CATEGORIES[d.c].en} ——
-           <a href="${ibaUrl(d)}" target="_blank" rel="noopener">查看 IBA 原卡 ↗</a></div>`}
+           <a href="${ibaUrl(d)}" target="_blank" rel="noopener">查看 IBA 原卡 ↗</a>
+           ${photoOf(d) ? `<br>照片：${esc(photoOf(d).author)} · ${esc(photoOf(d).license)} · <a href="${photoOf(d).source}" target="_blank" rel="noopener">Wikimedia Commons ↗</a>` : ""}</div>`}
       <div class="actions">
         <button class="btn ghost ${favs.has(d.n) ? "on" : ""}" id="favBtn">${favs.has(d.n) ? "★ 已收藏" : "☆ 收藏"}</button>
         <button class="btn ghost ${tried.has(d.n) ? "on" : ""}" id="triedBtn">${tried.has(d.n) ? "✓ 喝过了" : "标记喝过"}</button>
@@ -208,10 +219,11 @@ function openDetail(d) {
   document.body.style.overflow = "hidden";
 }
 function drawRecipe() {
-  $("#recipeTable").innerHTML = current.i.map(([n, a]) =>
-    `<tr><td>${esc(n)}</td><td class="amt">${typeof a === "number" ? a * scale + " ml" : esc(a)}</td></tr>`).join("");
+  $("#recipeTable").innerHTML = current.i.map(([n, a], i) =>
+    `<tr style="animation-delay:${i * 55}ms"><td>${esc(n)}</td><td class="amt">${typeof a === "number" ? a * scale + " ml" : esc(a)}</td></tr>`).join("");
 }
 function toggle(set, name, key, label) {
+  if (navigator.vibrate) navigator.vibrate(10);
   set.has(name) ? set.delete(name) : set.add(name);
   store.set(key, [...set]);
   toast(set.has(name) ? `已${label} · ${current.z}` : `取消${label} · ${current.z}`);
@@ -272,4 +284,48 @@ $("#addBtn").onclick = () => {
   };
 };
 $("#search").addEventListener("input", e => { state.q = e.target.value.trim(); render(); });
+
+/* ---------- 本期选酒 / 动效 / 底栏 ---------- */
+const FEATURED = ["Negroni", "Margarita", "Espresso Martini", "Mojito", "Paper Plane", "Last Word"];
+function renderFeatured() {
+  $("#fTrack").innerHTML = FEATURED.map(n => DRINKS.find(d => d.n === n)).filter(Boolean).map(d => `
+    <button class="f-card" data-name="${esc(d.n)}">
+      <div class="art" style="${artBg(d.col)}">${photoOf(d)
+        ? `<img class="photo" src="${photoOf(d).url}" alt="${esc(d.z)}" loading="lazy" onerror="this.remove()">`
+        : glassArt(d)}</div>
+      <div class="cap"><div class="z serif">${esc(d.z)}</div>
+      <div class="e">${esc(d.n)} · ${d.f.join(" · ")}</div></div>
+    </button>`).join("");
+  document.querySelectorAll(".f-card").forEach(el =>
+    el.onclick = () => openDetail(ALL().find(d => d.n === el.dataset.name)));
+}
+const io = ("IntersectionObserver" in window) ? new IntersectionObserver(es => {
+  es.forEach((e, i) => { if (e.isIntersecting) {
+    e.target.style.transitionDelay = (i % 3) * 70 + "ms";
+    e.target.classList.add("in"); io.unobserve(e.target); } });
+}, { rootMargin: "0px 0px -6% 0px" }) : null;
+function observeReveals() {
+  document.querySelectorAll(".reveal:not(.in)").forEach(el =>
+    io ? io.observe(el) : el.classList.add("in"));
+}
+function setNav(key) {
+  document.querySelectorAll("#bottomNav button").forEach(b =>
+    b.classList.toggle("on", b.dataset.nav === key));
+}
+document.querySelectorAll("#bottomNav button").forEach(b => b.onclick = () => {
+  const k = b.dataset.nav; setNav(k);
+  if (k === "random") { $("#randomBtn").click(); return; }
+  state.favOnly = k === "fav"; state.mineOnly = k === "mine"; state.triedOnly = false;
+  if (k === "menu") { state.cat = -1; }
+  render();
+  document.querySelector(".toolbar").scrollIntoView({ behavior: "smooth" });
+});
+const _random = $("#randomBtn").onclick;
+$("#randomBtn").onclick = e => {
+  const btn = e.currentTarget;
+  btn.classList.remove("spinning"); void btn.offsetWidth; btn.classList.add("spinning");
+  if (navigator.vibrate) navigator.vibrate(12);
+  setTimeout(_random, 260);
+};
+renderFeatured();
 render();

@@ -25,6 +25,8 @@ python3 -m http.server 8000
 - `index.html` — 页面结构与样式
 - `app.js` — 检索、筛选、详情、收藏/打卡、自创酒谱
 - `data.js` — 102 款酒的数据（中文名、风味、配料用量、短评）
+- `images.js` / `CREDITS.md` — 85 款酒的真实照片（Wikimedia Commons 自由授权，逐张核授权）与出处；其余 17 款用原创 SVG 插画
+- `scripts/fetch_images.py` — 照片抓取与授权核对脚本（可复现）
 - `DATA_SOURCES.md` — 数据出处与核对记录
 
 ## 功能
