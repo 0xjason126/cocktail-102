@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>102 · 电子酒单 — IBA 官方鸡尾酒全收录</title>
+<meta name="description" content="IBA 官方 102 款鸡尾酒：配方逐条对照 IBA 官网酒卡核对，按风味、基酒、手法检索，收藏与记录你喝过的每一杯。">
+<style>
+:root{
+  --bg:#f6f1e7; --paper:#fffdf7; --ink:#2b2118; --muted:#8a7a66;
+  --line:#e5dac6; --accent:#b3402e; --accent2:#7d5a2e; --chip:#efe6d3;
+  --shadow:0 10px 30px rgba(80,55,25,.12); --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.serif{font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+/* header */
+header{padding:56px 0 8px;text-align:center}
+.kicker{letter-spacing:.35em;font-size:12px;color:var(--accent2);text-transform:uppercase}
+h1{font-size:clamp(44px,8vw,84px);margin:10px 0 4px;font-weight:600;line-height:1.05}
+h1 .dot{color:var(--accent)}
+.tagline{color:var(--muted);font-size:clamp(15px,2.4vw,18px);margin:8px 0 0}
+.hero-actions{margin:26px 0 6px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff8ec;padding:11px 22px;border-radius:999px;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.stats{display:flex;gap:28px;justify-content:center;margin:26px 0 4px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat b{font-size:30px;display:block;font-weight:600}
+.stat span{font-size:12px;color:var(--muted);letter-spacing:.15em}
+.progress{height:6px;background:var(--chip);border-radius:99px;max-width:520px;margin:14px auto 0;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width .5s}
+/* toolbar */
+.toolbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);padding:16px 0 10px;margin-top:26px;border-bottom:1px solid var(--line)}
+.search{width:100%;padding:13px 18px;border:1px solid var(--line);border-radius:999px;background:var(--paper);
+  font-size:16px;color:var(--ink);outline:none}
+.search:focus{border-color:var(--accent2)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  padding:6px 14px;border-radius:999px;font-size:14px}
+.chip.on{background:var(--ink);color:#fff8ec;border-color:var(--ink)}
+.chip .n{opacity:.55;font-size:12px;margin-left:4px}
+.rowlabel{font-size:11px;letter-spacing:.25em;color:var(--muted);margin:8px 2px 0;text-transform:uppercase}
+/* sections & cards */
+section{margin-top:44px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.sec-head h2{font-size:30px;margin:0;font-weight:600}
+.sec-head .en{color:var(--accent2);letter-spacing:.08em}
+.sec-head p{margin:0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  cursor:pointer;transition:transform .18s,box-shadow .18s;text-align:left;padding:0;width:100%}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card .art{height:132px;position:relative;display:flex;align-items:flex-end;padding:14px}
+.card .art .big{font-size:52px;line-height:1;color:rgba(255,252,244,.92);font-weight:600;
+  text-shadow:0 2px 14px rgba(60,35,10,.35)}
+.card .art .no{position:absolute;top:12px;left:14px;color:rgba(255,252,244,.9);font-size:12px;letter-spacing:.2em}
+.card .art .marks{position:absolute;top:10px;right:12px;display:flex;gap:6px}
+.mark{background:rgba(255,253,247,.92);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--ink)}
+.card .body{padding:14px 16px 16px}
+.card h3{margin:0;font-size:19px;font-weight:600}
+.card .en{color:var(--muted);font-size:13px;letter-spacing:.04em;margin-top:2px}
+.card .note{color:#5d4f3d;font-size:13.5px;line-height:1.55;margin:10px 0 12px;min-height:42px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:var(--chip);border-radius:999px;padding:2px 10px;font-size:12px;color:#6b5836}
+.tag.base{background:#f3e2d3;color:#8a4a2a}
+.empty{text-align:center;color:var(--muted);padding:60px 0;font-size:16px}
+/* detail modal */
+.overlay{position:fixed;inset:0;background:rgba(43,33,24,.55);z-index:50;display:none;
+  align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{position:relative;background:var(--paper);width:min(680px,100%);max-height:92vh;overflow:auto;
+  border-radius:24px 24px 0 0;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+@media(min-width:720px){.overlay{align-items:center}.sheet{border-radius:24px}}
+.sheet .art{height:190px;position:relative;display:flex;align-items:flex-end;padding:22px}
+.sheet .art .big{font-size:76px;color:rgba(255,252,244,.95);line-height:1;font-weight:600;
+  text-shadow:0 2px 18px rgba(60,35,10,.4)}
+.close{position:absolute;top:14px;right:14px;border:none;background:rgba(255,253,247,.92);
+  width:36px;height:36px;border-radius:50%;font-size:18px;line-height:1}
+.sheet .inner{padding:22px 26px 34px}
+.sheet h2{margin:0;font-size:32px;font-weight:600}
+.sheet .en{color:var(--muted);margin-top:4px;letter-spacing:.05em}
+.sheet .note{font-size:16px;line-height:1.7;color:#4d3f2f;margin:14px 0}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+h4.lab{font-size:12px;letter-spacing:.3em;color:var(--accent2);margin:26px 0 10px;text-transform:uppercase}
+table.recipe{width:100%;border-collapse:collapse}
+table.recipe td{padding:9px 4px;border-bottom:1px dashed var(--line);font-size:15.5px}
+table.recipe td.amt{text-align:right;font-variant-numeric:tabular-nums;color:#6b4a2a;white-space:nowrap}
+.scale{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.scale button{border:none;background:transparent;padding:5px 14px;font-size:14px}
+.scale button.on{background:var(--ink);color:#fff8ec}
+.method{line-height:1.75;color:#4d3f2f;font-size:15px}
+.src{margin-top:22px;background:var(--chip);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.7;color:#5d4f3d}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.actions .btn{flex:1;min-width:130px}
+.btn.on{background:var(--accent);border-color:var(--accent)}
+/* add form */
+form.add{display:grid;gap:12px}
+form.add input,form.add textarea,form.add select{width:100%;padding:12px 14px;border:1px solid var(--line);
+  border-radius:12px;background:#fff;font:inherit;color:var(--ink)}
+form.add label{font-size:13px;color:var(--muted)}
+footer{margin-top:70px;border-top:1px solid var(--line);padding-top:26px;color:var(--muted);
+  font-size:13.5px;line-height:1.9}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);
+  color:#fff8ec;padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:80;font-size:14px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">IBA Official Cocktails · Est. 1961</div>
+    <h1 class="serif">102<span class="dot">.</span> 电子酒单</h1>
+    <p class="tagline">今晚，想喝什么风味？<br>国际调酒师协会官方 102 款，配方逐条对照官网酒卡核对。</p>
+    <div class="hero-actions">
+      <button class="btn" id="randomBtn">🎲 今晚喝什么</button>
+      <button class="btn ghost" id="addBtn">＋ 收录新酒谱</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stTotal">102</b><span>官方收录</span></div>
+      <div class="stat"><b id="stFav">0</b><span>我的收藏</span></div>
+      <div class="stat"><b id="stTried">0</b><span>已经喝过</span></div>
+      <div class="stat"><b id="stMine">0</b><span>自创酒谱</span></div>
+    </div>
+    <div class="progress"><i id="progBar"></i></div>
+    <p class="tagline" id="progText" style="font-size:13px"></p>
+  </header>
+
+  <div class="toolbar">
+    <input class="search" id="search" type="search" placeholder="搜酒名、基酒、配料… 试试「朗姆」「金巴利」「Margarita」">
+    <div class="rowlabel">类别</div>
+    <div class="chips" id="catChips"></div>
+    <div class="rowlabel">风味</div>
+    <div class="chips" id="flavorChips"></div>
+    <div class="rowlabel">基酒 · 手法 · 我的</div>
+    <div class="chips" id="baseChips"></div>
+  </div>
+
+  <main id="main"></main>
+  <div class="empty" id="empty" hidden>没有找到这样的酒。换个风味，或者收录一杯你自己的？</div>
+
+  <footer>
+    <p><b>出处与核对</b>：酒单与配方来自 IBA（International Bartenders Association，国际调酒师协会）官方名单——2024 年版共 102 款，难忘经典 / 当代经典 / 新纪元各 34 款。本站用量于 2026-12-22 逐条对照 <a href="https://iba-world.com/cocktails/" target="_blank" rel="noopener">iba-world.com</a> 酒卡核对，每款详情页附 IBA 原卡链接，可自行复核。中文名、风味标签与短评为本站编辑内容；个别原卡未标单位或拼写有误处，已在详情中注明。</p>
+    <p>收藏、喝过记录与自创酒谱只保存在你这台设备的浏览器里（localStorage），不上传。未成年人请勿饮酒；请适量饮用。</p>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
