@@ -22,10 +22,12 @@ python3 -m http.server 8000
 
 ## 文件
 
-- `index.html` — 页面结构与样式
+- `index.html` / `style.css` — 页面结构与样式
+- `art.js` / `grain.svg` / `mark.svg` — 酒杯插画、纹理和站点图标
 - `app.js` — 检索、筛选、详情、收藏/打卡、自创酒谱
 - `data.js` — 102 款酒的数据（中文名、风味、配料用量、短评）
-- `images.js` / `CREDITS.md` — 85 款酒的真实照片（Wikimedia Commons 自由授权，逐张核授权）与出处；其余 17 款用原创 SVG 插画
+- `photos/` / `images.js` / `CREDITS.md` — 优先展示本地 WebP，加载失败时尝试 Wikimedia Commons，最后回退到插画。详情页保留署名和出处。
+- `python3 scripts/webp.py` — 用 curl 和 Pillow 补齐缺失的 WebP 照片。
 - `scripts/fetch_images.py` — 照片抓取与授权核对脚本（可复现）
 - `DATA_SOURCES.md` — 数据出处与核对记录
 
@@ -41,3 +43,5 @@ python3 -m http.server 8000
 
 酒单与配方事实来自 IBA 官网公开酒卡，页面内已标注出处并链接原卡；
 中文名、风味标签、短评与代码为本站原创。未成年人请勿饮酒。
+
+部署到 HTTPS 静态站点后，可用 `#negroni` 等地址直接分享官方配方。自创酒谱只保存在当前浏览器中。

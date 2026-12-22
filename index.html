@@ -5,265 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>102 · 电子酒单 — IBA 官方鸡尾酒全收录</title>
 <meta name="description" content="IBA 官方 102 款鸡尾酒：配方逐条对照 IBA 官网酒卡核对，按风味、基酒、手法检索，收藏与记录你喝过的每一杯。">
-<meta name="theme-color" content="#161210">
-<style>
-:root{
-  --bg:#161210; --bg2:#1e1712; --paper:#241b14; --paper2:#2c2118;
-  --ink:#f3e9d7; --muted:#b3a189; --faint:#7d6f5c;
-  --line:rgba(243,233,215,.13); --accent:#e0a458; --accent2:#c96a4a;
-  --chip:rgba(243,233,215,.08); --radius:22px;
-  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
-body{margin:0;background:
-  radial-gradient(120% 60% at 50% -10%,#3a2a1a 0%,transparent 55%),
-  radial-gradient(90% 50% at 100% 20%,rgba(201,106,74,.14),transparent 60%),
-  var(--bg);
-  color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden}
-.serif{font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif}
-a{color:var(--accent)}
-button{font:inherit;cursor:pointer;color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 18px 120px}
-/* ---------- hero ---------- */
-header{padding:64px 0 10px;text-align:center;position:relative}
-.kicker{letter-spacing:.42em;font-size:11px;color:var(--accent);text-transform:uppercase;
-  animation:rise .9s var(--ease) both}
-h1{font-size:clamp(56px,15vw,110px);margin:14px 0 6px;font-weight:600;line-height:1;
-  letter-spacing:.01em;animation:rise .9s .08s var(--ease) both}
-h1 .dot{color:var(--accent2)}
-.tagline{color:var(--muted);font-size:15.5px;line-height:1.75;margin:10px auto 0;max-width:34em;
-  animation:rise .9s .16s var(--ease) both}
-@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-.hero-actions{margin:28px 0 4px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
-  animation:rise .9s .24s var(--ease) both}
-.btn{border:1px solid var(--accent);background:linear-gradient(160deg,#eec27e,var(--accent) 55%,#c98a3f);
-  color:#2b1d0e;padding:13px 26px;border-radius:999px;font-size:15.5px;font-weight:600;
-  box-shadow:0 10px 28px rgba(224,164,88,.28);transition:transform .18s var(--spring),box-shadow .25s}
-.btn:active{transform:scale(.95)}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);box-shadow:none;font-weight:500}
-.btn.ghost.on{background:var(--accent2);border-color:var(--accent2);color:#fff6ea}
-.btn .dice{display:inline-block}
-.btn.spinning .dice{animation:spin .6s var(--ease)}
-@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg) scale(1.25)}}
-.stats{display:flex;gap:30px;justify-content:center;margin:34px 0 4px;flex-wrap:wrap;
-  animation:rise .9s .32s var(--ease) both}
-.stat{text-align:center}
-.stat b{font-size:30px;display:block;font-weight:600;font-variant-numeric:tabular-nums}
-.stat span{font-size:11px;color:var(--faint);letter-spacing:.22em}
-.progress{height:5px;background:var(--chip);border-radius:99px;max-width:480px;margin:16px auto 0;overflow:hidden}
-.progress i{display:block;height:100%;border-radius:99px;width:0;
-  background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .8s var(--ease)}
-/* ---------- featured carousel ---------- */
-.featured{margin:40px -18px 0}
-.featured .f-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 18px}
-.featured h2{font-size:22px;margin:0;font-weight:600}
-.featured .hint{color:var(--faint);font-size:12px;letter-spacing:.18em}
-.f-track{display:flex;gap:14px;overflow-x:auto;padding:16px 18px 8px;scroll-snap-type:x mandatory;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.f-track::-webkit-scrollbar{display:none}
-.f-card{flex:0 0 78%;max-width:380px;scroll-snap-align:center;border-radius:26px;overflow:hidden;
-  position:relative;border:1px solid var(--line);background:var(--paper);padding:0;text-align:left;
-  transition:transform .25s var(--ease)}
-.f-card:active{transform:scale(.98)}
-.f-card .art{height:300px}
-.f-card .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 20px 18px;z-index:3;
-  background:linear-gradient(transparent,rgba(10,7,4,.88));color:#fdf6e9}
-.f-card .cap .z{font-size:30px;font-weight:600}
-.f-card .cap .e{color:rgba(253,246,233,.72);font-size:13px;letter-spacing:.06em;margin-top:3px}
-/* ---------- toolbar ---------- */
-.toolbar{position:sticky;top:0;z-index:30;margin:26px -18px 0;padding:14px 18px 10px;
-  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(16px) saturate(1.3);
-  -webkit-backdrop-filter:blur(16px) saturate(1.3);border-bottom:1px solid var(--line)}
-.search{width:100%;padding:14px 20px;border:1px solid var(--line);border-radius:999px;
-  background:rgba(243,233,215,.06);font-size:16px;color:var(--ink);outline:none;
-  transition:border-color .25s,background .25s}
-.search::placeholder{color:var(--faint)}
-.search:focus{border-color:var(--accent);background:rgba(243,233,215,.1)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:11px 2px 3px;scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 92%,transparent)}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--muted);
-  padding:7px 15px;border-radius:999px;font-size:14px;transition:all .22s var(--ease)}
-.chip:active{transform:scale(.94)}
-.chip.on{background:var(--ink);color:#241a10;border-color:var(--ink);font-weight:600}
-.chip .n{opacity:.5;font-size:12px;margin-left:4px}
-.rowlabel{font-size:10.5px;letter-spacing:.3em;color:var(--faint);margin:9px 2px 0;text-transform:uppercase}
-/* ---------- sections & cards ---------- */
-section{margin-top:46px}
-.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
-  border-bottom:1px solid var(--line);padding-bottom:12px}
-.sec-head h2{font-size:28px;margin:0;font-weight:600}
-.sec-head .en{color:var(--accent);letter-spacing:.14em;font-size:12px;text-transform:uppercase}
-.sec-head p{margin:0;color:var(--faint);font-size:13.5px;width:100%}
-.grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:20px}
-@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}.featured{margin-inline:0}.toolbar{margin-inline:0;padding-inline:0}}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
-  cursor:pointer;text-align:left;padding:0;width:100%;position:relative;
-  transition:transform .3s var(--ease),box-shadow .3s,border-color .3s}
-.card:active{transform:scale(.982)}
-@media(hover:hover){.card:hover{transform:translateY(-5px);border-color:rgba(224,164,88,.45);
-  box-shadow:0 22px 44px rgba(0,0,0,.45)}}
-.reveal{opacity:0;transform:translateY(28px)}
-.reveal.in{opacity:1;transform:none;transition:opacity .7s var(--ease),transform .7s var(--ease)}
-.art{position:relative;overflow:hidden}
-.card .art{height:210px}
-.art img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  transition:transform .8s var(--ease)}
-@media(hover:hover){.card:hover .art img.photo,.f-card:hover .art img.photo{transform:scale(1.06)}}
-.art::after{content:"";position:absolute;inset:0;z-index:1;
-  background:linear-gradient(180deg,rgba(10,7,4,.22),transparent 34%,transparent 58%,rgba(10,7,4,.55))}
-.card .art .big{position:absolute;left:18px;bottom:14px;z-index:2;font-size:34px;line-height:1;
-  color:#fdf6e9;font-weight:600;text-shadow:0 2px 16px rgba(0,0,0,.55)}
-.card .art .no{position:absolute;top:14px;left:16px;z-index:2;color:rgba(253,246,233,.85);
-  font-size:11px;letter-spacing:.24em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-.card .art .marks{position:absolute;top:12px;right:12px;z-index:2;display:flex;gap:6px}
-.mark{background:rgba(22,16,11,.72);backdrop-filter:blur(6px);border:1px solid var(--line);
-  border-radius:999px;padding:3px 10px;font-size:12px;color:var(--accent)}
-.art .glass{position:absolute;right:18px;bottom:4px;height:150px;z-index:1;
-  filter:drop-shadow(0 10px 12px rgba(0,0,0,.4))}
-.card .body{padding:16px 18px 18px}
-.card h3{margin:0;font-size:20px;font-weight:600}
-.card .en{color:var(--faint);font-size:13px;letter-spacing:.05em;margin-top:3px}
-.card .note{color:var(--muted);font-size:14px;line-height:1.65;margin:11px 0 13px;min-height:46px}
-.tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{background:var(--chip);border-radius:999px;padding:3px 11px;font-size:12px;color:var(--muted)}
-.tag.base{background:rgba(224,164,88,.16);color:var(--accent)}
-.empty{text-align:center;color:var(--faint);padding:70px 0;font-size:16px;line-height:2}
-/* ---------- bottom nav (mobile first) ---------- */
-.bottomnav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;
-  display:flex;background:rgba(30,22,16,.86);backdrop-filter:blur(18px) saturate(1.4);
-  -webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);
-  border-radius:999px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
-.bottomnav button{flex:1;border:none;background:transparent;color:var(--muted);padding:10px 4px;
-  border-radius:999px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:1px;
-  transition:all .22s var(--ease)}
-.bottomnav button .ic{font-size:18px;line-height:1.15}
-.bottomnav button.on{background:var(--ink);color:#241a10;font-weight:600}
-.bottomnav button:active{transform:scale(.93)}
-@media(min-width:860px){.bottomnav{display:none}.wrap{padding-bottom:80px}}
-/* ---------- detail sheet ---------- */
-.overlay{position:fixed;inset:0;background:rgba(8,5,3,.66);backdrop-filter:blur(4px);z-index:50;
-  display:none;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .3s}
-.overlay.open{display:flex;opacity:1}
-.sheet{position:relative;background:var(--bg2);width:min(680px,100%);max-height:94svh;overflow:auto;
-  border-radius:28px 28px 0 0;border:1px solid var(--line);border-bottom:none;
-  transform:translateY(60px);transition:transform .45s var(--spring);overscroll-behavior:contain}
-.overlay.open .sheet{transform:none}
-@media(min-width:720px){.overlay{align-items:center}.sheet{border-radius:28px;border-bottom:1px solid var(--line)}}
-.sheet .art{height:300px}
-.sheet .art .glass{height:220px;right:34px;bottom:10px}
-.sheet .art .big{position:absolute;left:24px;bottom:20px;z-index:2;font-size:52px;line-height:1.05;
-  color:#fdf6e9;font-weight:600;text-shadow:0 3px 22px rgba(0,0,0,.6)}
-.grab{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:44px;height:5px;
-  border-radius:99px;background:rgba(253,246,233,.55);z-index:5}
-.close{position:absolute;top:16px;right:16px;z-index:5;border:1px solid var(--line);
-  background:rgba(22,16,11,.66);backdrop-filter:blur(8px);color:#fdf6e9;
-  width:38px;height:38px;border-radius:50%;font-size:16px;transition:transform .2s var(--spring)}
-.close:active{transform:scale(.88)}
-.sheet .inner{padding:24px 24px calc(30px + env(safe-area-inset-bottom))}
-.sheet h2{margin:0;font-size:34px;font-weight:600}
-.sheet .en{color:var(--faint);margin-top:5px;letter-spacing:.06em}
-.sheet .note{font-size:16.5px;line-height:1.8;color:var(--ink);margin:16px 0 4px}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 2px}
-h4.lab{font-size:11px;letter-spacing:.34em;color:var(--accent);margin:30px 0 8px;text-transform:uppercase;
-  display:flex;justify-content:space-between;align-items:center}
-table.recipe{width:100%;border-collapse:collapse}
-table.recipe td{padding:11px 4px;border-bottom:1px dashed var(--line);font-size:16px}
-table.recipe tr{animation:rowin .5s var(--ease) both}
-@keyframes rowin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-table.recipe td.amt{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent);
-  white-space:nowrap;font-weight:600}
-.scale{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;letter-spacing:0}
-.scale button{border:none;background:transparent;padding:6px 16px;font-size:14px;color:var(--muted);
-  transition:all .2s}
-.scale button.on{background:var(--ink);color:#241a10;font-weight:600}
-.method{line-height:1.85;color:var(--muted);font-size:15.5px}
-.src{margin-top:24px;background:var(--chip);border:1px solid var(--line);border-radius:16px;
-  padding:15px 17px;font-size:13.5px;line-height:1.8;color:var(--muted)}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;position:sticky;bottom:0;
-  padding:12px 0 calc(4px + env(safe-area-inset-bottom));
-  background:linear-gradient(transparent,var(--bg2) 32%)}
-.actions .btn{flex:1;min-width:118px;padding:14px 10px}
-.pop{animation:pop .45s var(--spring)}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
-/* ---------- add form ---------- */
-form.add{display:grid;gap:13px;margin-top:8px}
-form.add input,form.add textarea,form.add select{width:100%;padding:14px 16px;border:1px solid var(--line);
-  border-radius:14px;background:rgba(243,233,215,.05);font:inherit;color:var(--ink);outline:none}
-form.add input:focus,form.add textarea:focus{border-color:var(--accent)}
-form.add label{font-size:13px;color:var(--muted);display:grid;gap:7px}
-footer{margin-top:76px;border-top:1px solid var(--line);padding-top:26px;color:var(--faint);
-  font-size:13.5px;line-height:1.95}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:80;
-  transform:translate(-50%,16px) scale(.96);background:var(--ink);color:#241a10;font-weight:600;
-  padding:12px 24px;border-radius:999px;opacity:0;pointer-events:none;
-  transition:all .35s var(--spring);font-size:14px;box-shadow:0 14px 34px rgba(0,0,0,.45);
-  max-width:88vw;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-  html{scroll-behavior:auto}.reveal{opacity:1;transform:none}
-}
-</style>
+<meta name="theme-color" content="#faf6ec">
+<meta property="og:title" content="Cocktail 102 · 鸡尾酒图鉴">
+<meta property="og:description" content="从风味和手边的材料出发，查阅 102 款经典鸡尾酒的中英酒名、配方与调制方法。">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#search">跳到酒单</a>
 <div class="wrap">
   <header>
-    <div class="kicker">IBA Official Cocktails · Est. 1961</div>
-    <h1 class="serif">102<span class="dot">.</span></h1>
-    <p class="tagline">今晚，想喝什么风味？<br>国际调酒师协会官方 102 款电子酒单，配方逐条对照官网酒卡核对。</p>
-    <div class="hero-actions">
-      <button class="btn" id="randomBtn"><span class="dice">🎲</span> 今晚喝什么</button>
-      <button class="btn ghost" id="addBtn">＋ 收录新酒谱</button>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="stTotal">102</b><span>官方收录</span></div>
-      <div class="stat"><b id="stFav">0</b><span>我的收藏</span></div>
-      <div class="stat"><b id="stTried">0</b><span>已经喝过</span></div>
-      <div class="stat"><b id="stMine">0</b><span>自创酒谱</span></div>
-    </div>
-    <div class="progress"><i id="progBar"></i></div>
-    <p class="tagline" id="progText" style="font-size:13px"></p>
+    <a class="brand" href="./index.html"><img src="mark.svg" alt="">Cocktail <em>102</em></a>
+    <nav aria-label="酒单导航">
+      <button data-nav="menu">酒单</button>
+      <button data-nav="fav">收藏 <small id="stFav"></small></button>
+      <button data-nav="tried">喝过 <small id="stTried"></small></button>
+      <button data-nav="mine">我的酒谱 <small id="stMine"></small></button>
+    </nav>
+    <button id="randomBtn" class="btn"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" transform="rotate(-14 12 12)"/><path stroke-width="3" d="M8 10h.1M12 12h.1M16 14h.1"/></svg>随机一杯</button>
   </header>
-
-  <div class="featured" id="featured">
-    <div class="f-head"><h2 class="serif">本期选酒</h2><span class="hint">SWIPE →</span></div>
-    <div class="f-track" id="fTrack"></div>
-  </div>
-
-  <div class="toolbar">
-    <input class="search" id="search" type="search" placeholder="搜酒名、基酒、配料… 试试「朗姆」「金巴利」">
-    <div class="rowlabel">类别</div>
-    <div class="chips" id="catChips"></div>
-    <div class="rowlabel">风味</div>
-    <div class="chips" id="flavorChips"></div>
-    <div class="rowlabel">基酒 · 我的</div>
-    <div class="chips" id="baseChips"></div>
-  </div>
-
+  <section id="featured" aria-label="本期选酒">
+    <button id="feature" aria-live="polite"></button>
+    <div class="pager"><button aria-label="上一杯" id="prev">←</button><span id="page"></span><button aria-label="下一杯" id="next">→</button></div>
+  </section>
+  <section class="toolbar">
+    <h1><span id="heading"></span> <small id="count" aria-live="polite"></small></h1>
+    <button id="addBtn">＋ 收录酒谱</button>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="search" type="search" placeholder="搜酒名、基酒或配料" aria-label="搜索酒单"></label>
+    <button id="filter" aria-expanded="false" aria-controls="options"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg><span>筛选</span></button>
+    <div id="catChips"></div>
+    <div id="options" hidden>
+      <div id="flavorChips"></div><div id="baseChips"></div>
+      <button id="reset">清除筛选</button>
+    </div>
+  </section>
   <main id="main"></main>
-  <div class="empty" id="empty" hidden>没有找到这样的酒。<br>换个风味，或者收录一杯你自己的？</div>
-
+  <div id="empty" hidden><p></p><button class="btn">查看全部酒单</button></div>
   <footer>
     <p><b>出处与核对</b>：酒单与配方来自 IBA（International Bartenders Association，国际调酒师协会）官方名单——2024 年版共 102 款，难忘经典 / 当代经典 / 新纪元各 34 款。本站用量于 2026-12-22 逐条对照 <a href="https://iba-world.com/cocktails/" target="_blank" rel="noopener">iba-world.com</a> 酒卡核对，每款详情页附 IBA 原卡链接，可自行复核。中文名、风味标签与短评为本站编辑内容；个别原卡未标单位或拼写有误处，已在详情中注明。</p>
-    <p>照片来自 Wikimedia Commons 的自由授权作品，作者与授权见仓库 CREDITS.md 与每款详情页；无照片的酒使用原创插画。收藏、喝过记录与自创酒谱只保存在你这台设备的浏览器里（localStorage），不上传。未成年人请勿饮酒；请适量饮用。</p>
+    <p>酒单使用原创插画，详情中的参考照片来自 Wikimedia Commons。收藏、喝过记录与自创酒谱只保存在你这台设备的浏览器里（localStorage），不上传。未成年人请勿饮酒；请适量饮用。</p>
   </footer>
 </div>
 
-<nav class="bottomnav" id="bottomNav">
-  <button data-nav="menu" class="on"><span class="ic">🍸</span>酒单</button>
-  <button data-nav="random"><span class="ic">🎲</span>随机一杯</button>
-  <button data-nav="fav"><span class="ic">★</span>收藏</button>
-  <button data-nav="mine"><span class="ic">＋</span>我的酒谱</button>
-</nav>
-
-<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
-<div class="toast" id="toast"></div>
+<dialog id="overlay" aria-labelledby="title"><article id="sheet"></article><div id="notice" role="status"></div></dialog>
+<div id="toast" role="status"></div>
 <script src="data.js"></script>
 <script src="images.js"></script>
+<script src="art.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

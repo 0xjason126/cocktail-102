@@ -1,6 +1,6 @@
 # 照片出处与授权
 
-以下照片来自 Wikimedia Commons，按各自授权使用，感谢原作者。
+以下照片来自 Wikimedia Commons，本地副本经缩放并转换为 WebP，沿用各自原授权。感谢原作者。
 
 - **Alexander** — Bruce The Deus，CC BY-SA 4.0，[来源](https://commons.wikimedia.org/wiki/File:Alexander_Cocktail.png)
 - **Americano** — Conrad and Peter，CC BY 2.0，[来源](https://commons.wikimedia.org/wiki/File:Americano_cocktail_at_Nightwood_Restaurant.jpg)
