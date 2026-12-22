@@ -81,14 +81,19 @@ function card(drink, index) {
     <span class="tags">${[drink.b, ...drink.f.slice(0,2)].map(esc).join(" · ")}</span>
   </button>`;
 }
+const opening = ["Bramble", "Gin Basil Smash", "New York Sour", "Old Fashioned", "Paloma", "Negroni"];
 function render() {
   renderChips();
   const all = ALL();
   const list = all.filter(matches);
+  if (!state.q && state.cat < 0 && !state.base && !state.flavor && !state.favOnly && !state.triedOnly) {
+    const rank = drink => opening.includes(drink.n) ? opening.indexOf(drink.n) : opening.length;
+    list.sort((first, second) => rank(first) - rank(second));
+  }
   const key = state.mineOnly ? "mine" : state.favOnly ? "fav" : state.triedOnly ? "tried" : "menu";
   document.querySelectorAll("[data-nav]").forEach(button =>
     button.setAttribute("aria-pressed", button.dataset.nav === key));
-  $("#featured").hidden = key !== "menu";
+  $("#featured").hidden = key !== "menu" || !!state.q || state.cat >= 0 || !!state.base || !!state.flavor;
   $("#catChips").hidden = state.mineOnly;
   $("#heading").textContent = {menu:"鸡尾酒图鉴", mine:"我的酒谱", fav:"我的收藏", tried:"喝过的酒"}[key];
   $("#count").textContent = list.length + " 款";
@@ -97,26 +102,47 @@ function render() {
   $("#empty").hidden = list.length > 0;
   $("#empty p").textContent = state.mineOnly && !mine.length ? "点击「收录酒谱」，记下你的第一杯。" :
     state.favOnly && !favs.size ? "在配方中点击「收藏」，就能在这里找到它。" :
-    state.triedOnly && !tried.size ? "在配方中标记「喝过」，记录你的品尝经历。" : "没有匹配的酒，试试减少筛选条件。";
+    state.triedOnly && !tried.size ? "在配方中标记「喝过」，记录你的品尝经历。" : "没找到这杯酒。试试基酒名，或少选一种风味。";
   document.querySelectorAll(".card").forEach(button =>
     button.onclick = () => openDetail(all.find(drink => drink.n === button.dataset.name)));
-  $("#stFav").textContent = favs.size;
-  $("#stMine").textContent = mine.length;
-  $("#stTried").textContent = tried.size;
+  $("#stFav").textContent = favs.size || "";
+  $("#stMine").textContent = mine.length || "";
+  $("#stTried").textContent = tried.size || "";
 }
 
 /* ---------- 详情 ---------- */
-const METHOD_TEXT = {
-  "摇和": "全部材料入摇壶，加冰大力摇和约 12 秒，滤入冰镇过的杯中。",
-  "搅拌": "材料入调酒杯加冰，搅拌约 30 秒至充分冰镇稀释，滤入杯中。",
-  "直调": "直接在杯中加冰调制，轻轻提拉搅拌均匀后出品。",
-  "搅打": "全部材料与碎冰入搅拌机，搅打至冰沙状倒入杯中。",
-};
+function instructions(drink) {
+  if (drink.steps?.length) return drink.steps;
+  if (drink.c === 3) return [];
+  const names = drink.i.map(([name]) => name.split("（")[0]).join("、");
+  if (drink.m === "搅拌") return [
+    "冰镇酒杯。把" + names + "量入调酒杯。",
+    "加冰，沿杯壁平稳搅动，直到杯壁冰凉。",
+    "用滤冰器挡住冰块，将酒滤入备好的杯子。"
+  ];
+  return [
+    "冰镇酒杯。将" + names + "量入摇壶。",
+    "加入冰块，扣紧壶盖，用力摇到壶身冰凉。",
+    "滤去冰块，倒入冰镇好的酒杯。"
+  ];
+}
+
+function portion(amount) {
+  if (typeof amount === "number") return amount * scale + " ml";
+  if (scale === 1 || current.c === 3) return amount;
+  return amount.replace(/^(1\/2|1\/4|\d+)(?:–(\d+))?/, (match, low, high) => {
+    if (low === "1/2") return "1";
+    if (low === "1/4") return "1/2";
+    return String(low * scale) + (high ? "–" + high * scale : "");
+  });
+}
 let scale = 1, current = null;
 function openDetail(d) {
   if (!d) return;
   current = d; scale = 1;
   const isMine = d.c === 3;
+  const steps = instructions(d);
+  const warning = d.i.some(([name]) => /蛋清|蛋黄/.test(name)) ? "如使用生蛋，请选用经巴氏杀菌的蛋制品。" : "";
   $("#sheet").innerHTML = `
     <div class="art" style="--paper:${papers[(DRINKS.indexOf(d)+papers.length)%papers.length]}">
       <span class="grab"></span>
@@ -132,17 +158,20 @@ function openDetail(d) {
         <span class="tag">手法 · ${esc(d.m)}</span>
         ${d.f.map(f => `<span class="tag">${esc(f)}</span>`).join("")}
       </div>
-      <h4 class="lab">配方 Recipe
+      <h4 class="lab">备料
         <span class="scale" style="float:right;letter-spacing:0">
-          ${[1, 2].map(s => `<button data-s="${s}" class="${s === 1 ? "on" : ""}">×${s}</button>`).join("")}
+          ${[1, 2].map(s => `<button data-s="${s}" aria-pressed="${s === 1}" class="${s === 1 ? "on" : ""}">${s} 份</button>`).join("")}
         </span>
       </h4>
       <table class="recipe" id="recipeTable"></table>
-      <h4 class="lab">做法 Method</h4>
-      <p class="method">${METHOD_TEXT[d.m] || ""}</p>
+      ${warning ? `<p class="caution">${warning}</p>` : ""}
+      ${steps.length ? `<section class="guide">
+        <h3 class="lab">调制步骤 <small id="progress" aria-live="polite">0 / ${steps.length}</small></h3>
+        ${steps.map((step,index) => `<button type="button" class="step" aria-pressed="false"><span>${index+1}</span>${esc(step)}</button>`).join("")}
+      </section>` : ""}
       ${isMine
         ? `<div class="src">这是你收录的自创酒谱，保存在本机浏览器。</div>`
-        : `<div class="src">✓ <b>已核对</b>：用量与 IBA 官网酒卡一致（2026-12-22 核对）。<br>
+        : `<div class="src">调制步骤根据 IBA 酒卡整理，操作提示为编辑补充。<br>
            出处：IBA 官方名单 · ${CATEGORIES[d.c].en} ——
            <a href="${ibaUrl(d)}" target="_blank" rel="noopener">查看 IBA 原卡 ↗</a>
            ${photoOf(d) ? `<br>照片：${esc(photoOf(d).author)} · ${esc(photoOf(d).license)} · <a href="${photoOf(d).source}" target="_blank" rel="noopener">Wikimedia Commons ↗</a>` : ""}</div>`}
@@ -154,17 +183,36 @@ function openDetail(d) {
         ${isMine ? `<button class="btn ghost" id="delBtn">删除</button>` : ""}
       </div>
     </div>`;
+  const checklist = [...$("#sheet").querySelectorAll(".step")];
+  checklist.forEach((button, index) => button.onclick = () => {
+    const done = button.getAttribute("aria-pressed") !== "true";
+    button.setAttribute("aria-pressed", done);
+    button.querySelector("span").textContent = done ? "✓" : index + 1;
+    const count = checklist.filter(item => item.getAttribute("aria-pressed") === "true").length;
+    $("#progress").textContent = count === steps.length ? "调制完成" : count + " / " + steps.length;
+  });
+  const portrait = $("#sheet .drink-photo");
+  if (portrait) {
+    const backdrop = portrait.cloneNode(false);
+    backdrop.className = "photo-backdrop";
+    portrait.before(backdrop);
+  }
   drawRecipe();
   $("#sheet").querySelectorAll(".scale button").forEach(b => b.onclick = () => {
     scale = +b.dataset.s;
-    $("#sheet").querySelectorAll(".scale button").forEach(x => x.classList.toggle("on", x === b));
+    $("#sheet").querySelectorAll(".scale button").forEach(item => {
+      item.classList.toggle("on", item === b);
+      item.setAttribute("aria-pressed", item === b);
+    });
     drawRecipe();
   });
   $("#favBtn").onclick = () => toggle(favs, d.n, "favs", "收藏");
   $("#triedBtn").onclick = () => toggle(tried, d.n, "tried", "喝过");
   $("#copyBtn").onclick = async () => {
     const text = `${d.z} ${d.n}\n` + d.i.map(([n, a]) =>
-      `- ${n} ${typeof a === "number" ? a * scale + " ml" : a}`).join("\n")
+      `- ${n} ${portion(a)}`).join("\n")
+      + (warning ? "\n" + warning : "")
+      + steps.map((step,index) => "\n" + (index + 1) + ". " + step).join("")
       + `\n手法：${d.m}${d.c !== 3 ? "\n出处：IBA 官方酒卡 " + ibaUrl(d) : ""}`;
     try { await navigator.clipboard.writeText(text); toast("配方已复制"); }
     catch { toast("复制失败，请长按手动复制"); }
@@ -192,7 +240,7 @@ function openDetail(d) {
 }
 function drawRecipe() {
   $("#recipeTable").innerHTML = current.i.map(([n, a], i) =>
-    `<tr style="animation-delay:${i * 55}ms"><td>${esc(n)}</td><td class="amt">${typeof a === "number" ? a * scale + " ml" : esc(a)}</td></tr>`).join("");
+    `<tr style="animation-delay:${i * 55}ms"><td>${esc(n)}</td><td class="amt">${esc(portion(a))}</td></tr>`).join("");
 }
 function toggle(set, name, key, label) {
   if (navigator.vibrate) navigator.vibrate(10);
@@ -201,6 +249,7 @@ function toggle(set, name, key, label) {
   toast(set.has(name) ? `已${label} · ${current.z}` : `取消${label} · ${current.z}`);
   $(key === "favs" ? "#favBtn" : "#triedBtn").textContent = key === "favs"
     ? (set.has(name) ? "★ 已收藏" : "☆ 收藏") : (set.has(name) ? "✓ 喝过了" : "标记喝过");
+  $(key === "favs" ? "#favBtn" : "#triedBtn").classList.toggle("on", set.has(name));
   render();
 }
 function closeSheet() {
@@ -221,7 +270,7 @@ window.addEventListener("popstate", route);
 /* ---------- 随机 & 收录 ---------- */
 $("#randomBtn").onclick = () => {
   const pool = ALL().filter(matches);
-  if (!pool.length) return toast("当前没有可选的酒");
+  if (!pool.length) return toast("没有符合条件的酒，试试清除筛选。");
   const d = pool[Math.floor(Math.random() * pool.length)];
   openDetail(d);
 };
@@ -240,8 +289,9 @@ $("#addBtn").onclick = () => {
         <label>风味标签（空格分隔）<input name="f" placeholder="偏酸 果香 清爽"></label>
         <label>配方 *（每行填写一种材料和用量）
         <textarea name="i" rows="5" required placeholder="金酒 45ml&#10;梅子酒 30ml&#10;苏打水 注满"></textarea></label>
-        <label>一句短评<textarea name="note" rows="2" placeholder="这杯酒特别在哪？"></textarea></label>
-        <button class="btn" type="submit">收录进我的酒单</button>
+        <label>一句短评<textarea name="note" rows="2" placeholder="第一口尝到什么？余味呢？"></textarea></label>
+        <label>调制步骤（每行一步）<textarea name="steps" rows="3" placeholder="先把杯子装满冰&#10;倒入金酒和梅子酒&#10;最后沿杯壁添苏打水"></textarea></label>
+        <button class="btn" type="submit">保存酒谱</button>
       </form>
     </div>`;
   $("#overlay").showModal();
@@ -262,7 +312,7 @@ $("#addBtn").onclick = () => {
     mine.unshift({
       n, z, c: 3, b: fd.get("b").trim() || "自创", m: fd.get("m"),
       f: fd.get("f").trim().split(/\s+/).filter(Boolean),
-      col: cols[mine.length % cols.length], i: items, note: fd.get("note").trim(),
+      col: cols[mine.length % cols.length], i: items, steps: fd.get("steps").split("\n").map(line => line.trim()).filter(Boolean), note: fd.get("note").trim(),
     });
     store.set("mine", mine);
     closeSheet(); navigate("mine");
@@ -287,28 +337,30 @@ $("#filter").onclick = () => {
 };
 $("#reset").onclick = () => { state.base = state.flavor = ""; state.cat = -1; render(); };
 
-const featured = ["Negroni", "Margarita", "Espresso Martini", "Mojito", "Paper Plane", "Last Word"]
+const featured = ["Negroni", "Bramble", "Paloma", "Gin Basil Smash", "New York Sour", "Old Fashioned"]
   .map(name => DRINKS.find(drink => drink.n === name)).filter(Boolean);
 let position = 0;
 function showFeature(step) {
   position = (position + step + featured.length) % featured.length;
   const drink = featured[position];
+  $("#feature").style.setProperty("--shift", step < 0 ? "-6%" : "6%");
+  $("#feature").style.setProperty("--glow", drink.col);
   $("#feature").innerHTML = `<span class="copy">
-    <span class="eyebrow">✦ 本期选酒　 BAR PICK</span>
-    <b>${drink.n}</b><strong>${drink.z}</strong>
+    <span class="eyebrow">本期选酒　/　BAR PICK</span>
+    <b class="${drink.n.length > 9 ? "long" : ""}">${drink.n}</b><strong>${drink.z}</strong>
     <span class="flavors">${[drink.b,...drink.f].join(" · ")}</span>
-    <span class="read">查看配方　↗</span></span>
+    <span class="read">查看配方 <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></span>
     <span class="poster">${drinkArt(drink)}</span>`;
   $("#feature").onclick = () => openDetail(drink);
   $("#page").textContent = "0" + (position+1) + " / 0" + featured.length;
 }
 $("#prev").onclick = () => showFeature(-1);
 $("#next").onclick = () => showFeature(1);
-let startX;
-$("#feature").ontouchstart = event => { startX = event.touches[0].clientX; };
+let startX, startY;
+$("#feature").ontouchstart = event => { startX = event.touches[0].clientX; startY = event.touches[0].clientY; };
 $("#feature").ontouchend = event => {
   const delta = event.changedTouches[0].clientX - startX;
-  if (Math.abs(delta) > 50) { event.preventDefault(); showFeature(Math.sign(-delta)); }
+  if (Math.abs(delta) > Math.max(50, Math.abs(event.changedTouches[0].clientY - startY))) { event.preventDefault(); showFeature(Math.sign(-delta)); }
 };
 showFeature(0);
 render();
