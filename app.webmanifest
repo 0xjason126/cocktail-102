@@ -1,0 +1,20 @@
+{
+  "name": "夜调 Nocturne",
+  "short_name": "夜调",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#100f0e",
+  "theme_color": "#100f0e",
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "studio/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "sizes": "512x512",
+      "src": "studio/icon-512.png",
+      "type": "image/png"
+    }
+  ]
+}

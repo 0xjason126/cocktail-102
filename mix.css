@@ -1,0 +1,27 @@
+#mix[open]{
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
+  width:100%;height:100dvh;max-height:100dvh;max-width:100%;border-radius:0;
+  background:radial-gradient(ellipse at 90% 0,color-mix(in srgb,var(--red) 13%,transparent),transparent 56%),var(--bg);
+  color:var(--ink);margin:0;padding:max(12px,env(safe-area-inset-top)) 5% max(18px,env(safe-area-inset-bottom));
+}
+#mix>*{width:min(100%,660px);margin-inline:auto;min-width:0}
+#mix .mix-controls,#mix .mix-timer:not([hidden]){display:flex;align-items:center;gap:10px}
+#mix button{min-height:46px;line-height:1.35;border-radius:30px;border:1px solid var(--line);padding:8px 16px}
+#mix button:disabled{opacity:.42}
+#mix button[aria-pressed=true],#mixNext{background:var(--red);color:var(--bg)}
+#mixExit{margin-right:auto}
+#mix #mixBack,#mix #mixNext{min-height:56px;flex:1;font-size:1.1rem}
+#mix progress{height:4px;appearance:none;border:none;background:var(--line);margin-top:18px;border-radius:8px;overflow:hidden}
+#mix progress::-webkit-progress-bar{background:var(--line)}
+#mix progress::-webkit-progress-value{background:var(--red);transition:width .22s}
+#mix progress::-moz-progress-bar{background:var(--red)}
+.mix-body{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+.mix-page{margin-block:auto;padding:24px 2px;overflow-wrap:anywhere}
+#mixName{color:var(--muted);font-size:1rem;margin-bottom:14px}
+#mixCount,#mix [role=status],#mixTip{color:var(--red);font-size:1rem}
+#mixAction{font:600 clamp(1.5rem,6vw,2.35rem)/1.4 var(--serif,serif);margin:10px 0 24px}
+#mix dl{display:grid;grid-template-columns:minmax(0,1fr) fit-content(45%);align-items:baseline;margin-bottom:24px}
+#mix dt,#mix dd{margin:0;padding:7px 0;font-size:1.13rem}
+#mix dd{color:var(--red);padding-left:12px;text-align:right;font-weight:600;font-size:1.3rem}
+#mix p:empty,#mix dl:empty{display:none}
+#mixClock{color:var(--red);flex:1;font-size:1.15rem}

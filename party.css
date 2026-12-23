@@ -1,0 +1,19 @@
+#partyDialog{overflow:auto;overscroll-behavior:contain}
+.party-content{padding:26px 6% max(24px,env(safe-area-inset-bottom));overflow-wrap:anywhere}
+#partyDialog h2{padding-right:48px}
+#partyDialog p{font-size:14px;color:var(--muted)}
+.party-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+.party-inputs label,.party-selection{font-size:14px;color:var(--muted)}
+.party-inputs button{grid-column:1/-1}
+#partyDialog input,#partyDialog select{display:block;width:100%;min-height:44px;font:16px system-ui;border:1px solid var(--line);color:var(--ink);background:#ffffff0a;border-radius:10px;padding:8px;margin-top:4px}
+#partyDialog option{background:var(--bg);color:var(--ink)}
+.party-result h3{font:600 20px var(--serif);margin:26px 0 10px}
+.party-selection{display:block;margin:12px 0}
+.party-selection small{display:block;margin-top:4px}
+#partyDialog [role=status]{color:var(--red);font-variant-numeric:tabular-nums}
+.party-item{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0;gap:10px;font-size:15px}
+#partyDialog .party-item input{flex:0 0 84px;margin:0;text-align:right}
+.party-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.party-actions button{padding:0 6px}
+.party-actions button:first-child{background:var(--line);color:var(--ink)}
+.party-message:not(:empty){padding-top:10px}

@@ -201,4 +201,17 @@ dialog::backdrop{backdrop-filter:blur(10px)}
   .search,#filter{min-height:46px}
   #randomBtn{font-size:13px}
 }
+.picker{display:flex;align-items:center;gap:12px}
+#cabinet{font-size:14px;min-height:44px}
+#cabinet.active,.match{color:var(--red)}
+#stock p,.match{font-size:14px}
+#stock p{color:var(--muted)}
+#stock .choices{display:flex;flex-wrap:wrap;gap:6px}
+#stock .actions{margin-top:16px}
+@media(max-width:400px){
+  .picker{gap:8px}
+  .brand{font-size:22px;gap:3px}
+  #randomBtn{padding:0 9px}
+}
+@media(max-width:360px){#randomBtn svg,.brand img{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

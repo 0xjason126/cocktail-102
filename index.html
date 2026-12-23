@@ -3,30 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>102 · 电子酒单 — IBA 官方鸡尾酒全收录</title>
+<title>夜调 Nocturne · 私人调酒手册</title>
 <meta name="description" content="IBA 官方 102 款鸡尾酒：配方逐条对照 IBA 官网酒卡核对，按风味、基酒、手法检索，收藏与记录你喝过的每一杯。">
 <meta name="theme-color" content="#100f0e">
-<meta property="og:title" content="Cocktail 102 · 鸡尾酒图鉴">
+<meta property="og:title" content="夜调 Nocturne · 私人调酒手册">
 <meta property="og:description" content="从风味和手边的材料出发，查阅 102 款经典鸡尾酒的中英酒名、配方与调制方法。">
 <link rel="icon" href="mark.svg">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="studio/icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="night.css">
+<link rel="stylesheet" href="cabinet.css">
+<link rel="stylesheet" href="mix.css">
+<link rel="stylesheet" href="party.css">
 </head>
 <body>
 <a class="skip" href="#search">跳到酒单</a>
 <div class="wrap">
   <header>
-    <a class="brand" href="./index.html"><img src="mark.svg" alt="">Cocktail <em>102</em></a>
+    <a class="brand" href="./index.html"><img src="mark.svg" alt=""><em>Nocturne</em> 夜调</a>
     <nav aria-label="酒单导航">
       <button data-nav="menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18l-9 10zM12 14v7m-5 0h10M7 8h10"/></svg>酒单</button>
       <button data-nav="fav"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 4 8 0 12 7c4-7 14-3 9 5z"/></svg>收藏 <small id="stFav"></small></button>
       <button data-nav="tried"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16l-2 16H6zM5 11h14m-10 4 2 2 4-4"/></svg>喝过 <small id="stTried"></small></button>
       <button data-nav="mine"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM3 8h4M3 16h4m3-8h6m-6 4h4"/></svg>我的酒谱 <small id="stMine"></small></button>
     </nav>
-    <button id="randomBtn" class="btn"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" transform="rotate(-14 12 12)"/><path stroke-width="3" d="M8 10h.1M12 12h.1M16 14h.1"/></svg>随机一杯</button>
+    <div class="picker"><button id="cabinet" aria-haspopup="dialog">酒柜</button>
+    <button id="randomBtn" class="btn"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" transform="rotate(-14 12 12)"/><path stroke-width="3" d="M8 10h.1M12 12h.1M16 14h.1"/></svg>随机一杯</button></div>
   </header>
   <section id="featured" aria-label="本期选酒">
     <button id="feature" aria-live="polite"></button>
     <div class="pager"><button aria-label="上一杯" id="prev">←</button><span id="page"></span><button aria-label="下一杯" id="next">→</button></div>
+  </section>
+  <section id="tonight" aria-label="今晚喝什么">
+    <div class="line"><h2>今晚喝什么？</h2><button id="profile">我的风味 ↗</button></div>
+    <div id="moods"></div>
+    <div class="line"><span id="reason" aria-live="polite"></span><button id="party">聚会模式 ↗</button></div>
   </section>
   <section class="toolbar">
     <h1><span id="heading"></span> <small id="count" aria-live="polite"></small></h1>
@@ -42,7 +54,7 @@
   </section>
   <main id="main"></main>
   <div id="empty" hidden><p></p><button class="btn">查看全部酒单</button></div>
-  <footer>
+  <footer><button onclick="openProfile()">偏好、备份与恢复 ↗</button>
     <p><b>出处与核对</b>：酒单与配方来自 IBA（International Bartenders Association，国际调酒师协会）官方名单——2024 年版共 102 款，难忘经典 / 当代经典 / 新纪元各 34 款。本站用量于 2026-12-22 逐条对照 <a href="https://iba-world.com/cocktails/" target="_blank" rel="noopener">iba-world.com</a> 酒卡核对，每款详情页附 IBA 原卡链接，可自行复核。中文名、风味标签与短评为本站编辑内容；个别原卡未标单位或拼写有误处，已在详情中注明。</p>
     <p>酒单使用原创插画，实拍照片来自 Wikimedia Commons。收藏、喝过记录与自创酒谱只保存在你这台设备的浏览器里（localStorage），不上传。未成年人请勿饮酒；请适量饮用。</p>
   </footer>
@@ -53,6 +65,11 @@
 <script src="data.js"></script>
 <script src="images.js"></script>
 <script src="art.js"></script>
+<script src="core.js"></script>
 <script src="app.js"></script>
+<script src="cabinet.js"></script>
+<script src="mix.js"></script>
+<script src="party.js"></script>
+<script src="night.js"></script>
 </body>
 </html>
